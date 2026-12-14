@@ -21,6 +21,10 @@ public class AIAnalysisService {
 
     public String analyzeResume(String resumeText) {
 
+        if (apiKey == null || apiKey.isBlank()) {
+            return "AI Analysis Error: GROQ_API_KEY is not configured on the server.";
+        }
+
         try {
 
             WebClient webClient = WebClient.builder()
@@ -56,7 +60,8 @@ public class AIAnalysisService {
                     """ + resumeText;
 
             Map<String, Object> requestBody = Map.of(
-                    "model", "llama-3.3-70b-versatile",
+                    "model", "openai/gpt-oss-120b",
+                    "reasoning_effort", "low",
                     "messages", List.of(
                             Map.of(
                                     "role", "user",
@@ -64,7 +69,7 @@ public class AIAnalysisService {
                             )
                     ),
                     "temperature", 0.7,
-                    "max_tokens", 2000
+                    "max_tokens", 4000
             );
 
             String response = webClient.post()
